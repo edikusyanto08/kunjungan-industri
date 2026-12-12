@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cicilan Kunjungan Industri</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --g1: #0f766e;
+      --g2: #2563eb;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 14px 40px;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      color: #fff;
+      padding: 22px 16px 34px;
+      border-radius: 0 0 26px 26px;
+      box-shadow: 0 10px 28px rgba(15, 118, 110, 0.22);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .hero h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+    .hero p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .login-box {
+      max-width: 400px;
+      margin: 52px auto;
+      background: var(--card);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+    }
+    .login-head {
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      color: #fff;
+      padding: 24px 22px;
+    }
+    .login-head h2 { margin: 0; font-size: 20px; }
+    .login-head p { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
+    .login-body {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--g2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .search-card {
+      margin: -20px 0 14px;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      display: grid;
+      gap: 10px;
+    }
+    .rekap-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .rekap-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .rekap-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .rekap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .rekap-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .rekap-item b {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .list { display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .nama { font-weight: 700; font-size: 15px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ok { background: #dcfce7; color: #166534; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .off { background: #e2e8f0; color: #475569; }
+    .progress-wrap {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--g1), var(--g2));
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stats b {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-grad {
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      color: #fff;
+    }
+    .btn-grad:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .btn-soft { background: #e2e8f0; color: var(--ink); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 8px 12px;
+    }
+    .btn-wa {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-wa-sm {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #166534;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .receipt {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.6;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .quick-fill {
+      margin-top: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div id="viewLogin" class="wrap">
+    <div class="login-box">
+      <div class="login-head">
+        <h2>Cicilan Kunjungan Industri</h2>
+        <p>Masuk dengan akun wali kelas</p>
+      </div>
+      <div class="login-body">
+        <div>
+          <label for="u">Username</label>
+          <input id="u" autocomplete="username" placeholder="Contoh: walirpl1">
+        </div>
+        <div>
+          <label for="p">Sandi</label>
+          <input id="p" type="password" autocomplete="current-password" placeholder="Masukkan sandi" onkeydown="if(event.key==='Enter') doLogin()">
+        </div>
+        <button id="btnLogin" class="btn-grad" type="button" onclick="doLogin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewApp" class="hide">
+    <div class="hero">
+      <div class="wrap" style="padding-bottom: 0;">
+        <div class="hero-top">
+          <div>
+            <h1 id="waliNama">-</h1>
+            <p id="waliKelas">-</p>
+          </div>
+          <button type="button" class="btn-ghost" onclick="doLogout()">Keluar</button>
+        </div>
+        <div class="pills">
+          <span class="pill" id="targetPill">Target: Rp 0</span>
+          <span class="pill" id="lunasPill">Lunas: 0/0</span>
+          <span class="pill" id="kasPill">Terkumpul: Rp 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="search-card">
+        <input id="cari" type="search" placeholder="Cari nama atau NIS siswa..." oninput="render()">
+        <div class="filter-row">
+          <button type="button" class="chip active" data-filter="semua" onclick="setFilter('semua')">Semua</button>
+          <button type="button" class="chip" data-filter="cicil" onclick="setFilter('cicil')">Bisa Cicil</button>
+          <button type="button" class="chip" data-filter="lunas" onclick="setFilter('lunas')">Lunas</button>
+          <button type="button" class="chip" data-filter="belum_daftar" onclick="setFilter('belum_daftar')">Belum Daftar</button>
+        </div>
+      </div>
+
+      <div class="rekap-card">
+        <div class="rekap-head">
+          <div class="rekap-title" id="rekapJudul">Rekap Kelas</div>
+          <a id="btnShareRekap" class="btn-wa-sm" target="_blank" rel="noopener" href="https://wa.me/">Bagikan Rekap WA</a>
+        </div>
+        <div class="rekap-grid">
+          <div class="rekap-item">Terdaftar / Total<b id="rkDaftar">0 / 0</b></div>
+          <div class="rekap-item">Lunas / Mencicil / 0<b id="rkStatus">0 / 0 / 0</b></div>
+          <div class="rekap-item">Total Terkumpul<b id="rkMasuk">Rp 0</b></div>
+          <div class="rekap-item">Sisa Tagihan<b id="rkSisa">Rp 0</b></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="rkBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyNHhh4BZxYCwXatdStetM5zHckXYjoZIyWt7zlwq5wZVZOHSyG07_pg6oE9H5tJTHZOg/exec';
+    var TOKEN_KEY = 'ki_cicilan_token';
+    var NL = String.fromCharCode(10);
+    var state = { token: '', user: null, targetNominal: 0, ringkasan: null, siswa: [] };
+    var activeFilter = 'semua';
+
+    function callApi(payload) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(function(res) {
+          return res.text();
+        })
+        .then(function(txt) {
+          var json;
+          try {
+            json = JSON.parse(txt);
+          } catch (e) {
+            throw new Error('Respons server bukan JSON. Pastikan Code.gs sudah di-deploy Versi baru dengan akses Siapa saja.');
+          }
+          if (!json.ok) {
+            throw new Error(json.error || 'Permintaan gagal.');
+          }
+          return json.data;
+        });
+    }
+
+    function rp(n) {
+      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, function(m) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m];
+      });
+    }
+
+    function notify(title, text, icon) {
+      if (window.Swal) {
+        Swal.fire(title, text, icon);
+      } else {
+        alert(title + (text ? (NL + text) : ''));
+      }
+    }
+
+    function formatWaPhone(raw) {
+      var d = String(raw || '').replace(/[^0-9]/g, '');
+      if (d.indexOf('0') === 0) d = '62' + d.slice(1);
+      if (d.indexOf('8') === 0) d = '62' + d;
+      return d.length >= 10 ? d : '';
+    }
+
+    function buildWaLink(b) {
+      var pesan = [
+        '*BUKTI SETOR CICILAN KUNJUNGAN INDUSTRI*',
+        'ID: ' + b.id,
+        'Waktu: ' + b.waktu,
+        'Nama: ' + b.nama + ' (' + b.nis + ')',
+        'Kelas: ' + b.kelas,
+        'Setoran: ' + rp(b.nominal),
+        'Total Masuk: ' + rp(b.totalBayar),
+        'Sisa: ' + rp(b.sisa),
+        'Status: ' + b.statusBayar,
+        'Pencatat: ' + b.wali
+      ].join(NL);
+
+      var phone = formatWaPhone(b.noWa);
+      var q = 'text=' + encodeURIComponent(pesan);
+      return phone ? ('https://wa.me/' + phone + '?' + q) : ('https://wa.me/?' + q);
+    }
+
+    function buildRekapWaLink(data) {
+      var r = data.ringkasan || {};
+      var pesan = [
+        '*REKAP CICILAN KUNJUNGAN INDUSTRI*',
+        'Kelas: ' + data.user.kelas,
+        'Wali Kelas: ' + data.user.nama,
+        'Target/Siswa: ' + rp(data.targetNominal),
+        'Sudah Daftar: ' + (r.sudahDaftar || 0) + ' dari ' + (r.totalSiswa || 0) + ' siswa',
+        'Belum Daftar: ' + (r.belumDaftar || 0),
+        'Lunas: ' + (r.lunas || 0),
+        'Sedang Mencicil: ' + (r.mencicil || 0),
+        'Belum Bayar: ' + (r.belumBayar || 0),
+        'Total Terkumpul: ' + rp(r.totalTerkumpul),
+        'Sisa Tagihan: ' + rp(r.totalSisa),
+        'Capaian: ' + (r.persenTerkumpul || 0) + '%'
+      ].join(NL);
+      return 'https://wa.me/?text=' + encodeURIComponent(pesan);
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      document.querySelectorAll('.chip').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-filter') === f);
+      });
+      render();
+    }
+
+    function setApp(data) {
+      state = data;
+      localStorage.setItem(TOKEN_KEY, data.token);
+      document.getElementById('viewLogin').classList.add('hide');
+      document.getElementById('viewApp').classList.remove('hide');
+      document.getElementById('waliNama').textContent = data.user.nama;
+      document.getElementById('waliKelas').textContent = 'Wali Kelas ' + data.user.kelas;
+      document.getElementById('targetPill').textContent = 'Target: ' + rp(data.targetNominal);
+
+      var r = data.ringkasan || {};
+      document.getElementById('lunasPill').textContent = 'Lunas: ' + (r.lunas || 0) + '/' + (r.sudahDaftar || 0);
+      document.getElementById('kasPill').textContent = 'Terkumpul: ' + rp(r.totalTerkumpul);
+
+      document.getElementById('rekapJudul').textContent = 'Rekap ' + data.user.kelas + ' (' + (r.persenTerkumpul || 0) + '%)';
+      document.getElementById('rkDaftar').textContent = (r.sudahDaftar || 0) + ' / ' + (r.totalSiswa || 0);
+      document.getElementById('rkStatus').textContent = (r.lunas || 0) + ' / ' + (r.mencicil || 0) + ' / ' + (r.belumBayar || 0);
+      document.getElementById('rkMasuk').textContent = rp(r.totalTerkumpul);
+      document.getElementById('rkSisa').textContent = rp(r.totalSisa);
+      document.getElementById('rkBar').style.width = (r.persenTerkumpul || 0) + '%';
+      document.getElementById('btnShareRekap').href = buildRekapWaLink(data);
+
+      render();
+
+      if (data.user && data.user.wajibGantiSandi) {
+        mintaGantiSandiPertama();
+      }
+    }
+
+    function mintaGantiSandiPertama() {
+      if (!window.Swal) {
+        var lama = prompt('Login pertama: masukkan sandi lama');
+        var baru = prompt('Masukkan sandi baru (minimal 6 karakter)');
+        if (!lama || !baru) return;
+        kirimGantiSandi(lama, baru);
+        return;
+      }
+
+      Swal.fire({
+        title: 'Ganti Sandi Pertama Kali',
+        html: [
+          '<div style="text-align:left;font-size:13px;color:#475569;margin-bottom:8px">Demi keamanan, buat sandi pribadi minimal 6 karakter.</div>',
+          '<input id="swSandiLama" type="password" class="swal2-input" placeholder="Sandi sementara saat ini">',
+          '<input id="swSandiBaru" type="password" class="swal2-input" placeholder="Sandi baru (min. 6 karakter)">',
+          '<input id="swSandiUlang" type="password" class="swal2-input" placeholder="Ulangi sandi baru">'
+        ].join(''),
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        confirmButtonText: 'Simpan Sandi',
+        preConfirm: function() {
+          var lama = document.getElementById('swSandiLama').value;
+          var baru = document.getElementById('swSandiBaru').value;
+          var ulang = document.getElementById('swSandiUlang').value;
+          if (!lama || !baru || !ulang) {
+            Swal.showValidationMessage('Semua kolom wajib diisi.');
+            return false;
+          }
+          if (baru.length < 6) {
+            Swal.showValidationMessage('Sandi baru minimal 6 karakter.');
+            return false;
+          }
+          if (baru !== ulang) {
+            Swal.showValidationMessage('Konfirmasi sandi tidak sama.');
+            return false;
+          }
+          return { lama: lama, baru: baru };
+        }
+      }).then(function(res) {
+        if (res.isConfirmed && res.value) {
+          kirimGantiSandi(res.value.lama, res.value.baru);
+        }
+      });
+    }
+
+    function kirimGantiSandi(lama, baru) {
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Menyimpan sandi...',
+          allowOutsideClick: false,
+          didOpen: function() {
+            Swal.showLoading();
+          }
+        });
+      }
+
+      callApi({
+        action: 'gantiSandiPertama',
+        token: state.token,
+        sandiLama: lama,
+        sandiBaru: baru
+      })
+        .then(function(data) {
+          setApp(data);
+          notify('Berhasil', 'Sandi baru aktif.', 'success');
+        })
+        .catch(function(err) {
+          if (window.Swal) {
+            Swal.fire('Gagal', (err && err.message) || 'Tidak bisa mengganti sandi.', 'error').then(function() {
+              mintaGantiSandiPertama();
+            });
+          } else {
+            alert((err && err.message) || 'Tidak bisa mengganti sandi.');
+            mintaGantiSandiPertama();
+          }
+        });
+    }
+
+    function showLogin() {
+      localStorage.removeItem(TOKEN_KEY);
+      document.getElementById('viewApp').classList.add('hide');
+      document.getElementById('viewLogin').classList.remove('hide');
+    }
+
+    function doLogin() {
+      var u = document.getElementById('u').value.trim();
+      var p = document.getElementById('p').value;
+      if (!u || !p) {
+        notify('Lengkapi Data', 'Username dan sandi wajib diisi.', 'warning');
+        return;
+      }
+
+      var btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Memeriksa akun...',
+          allowOutsideClick: false,
+          didOpen: function() {
+            Swal.showLoading();
+          }
+        });
+      }
+
+      callApi({ action: 'loginWali', username: u, sandi: p })
+        .then(function(data) {
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+          if (window.Swal) Swal.close();
+          document.getElementById('p').value = '';
+          setApp(data);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+          notify('Gagal Masuk', (err && err.message) || 'Terjadi kesalahan.', 'error');
+        });
+    }
+
+    function doLogout() {
+      var token = state.token;
+      showLogin();
+      if (token) {
+        callApi({ action: 'logoutWali', token: token }).catch(function() {});
+      }
+    }
+
+    function matchFilter(s) {
+      var sudahDaftar = s.statusDaftar.toLowerCase() === 'sudah daftar';
+      if (activeFilter === 'cicil') return s.bisaTransaksi;
+      if (activeFilter === 'lunas') return s.statusBayar === 'Lunas';
+      if (activeFilter === 'belum_daftar') return !sudahDaftar;
+      return true;
+    }
+
+    function render() {
+      var q = document.getElementById('cari').value.trim().toLowerCase();
+      var rows = state.siswa.filter(function(s) {
+        return matchFilter(s) && (
+          s.nama.toLowerCase().indexOf(q) !== -1 ||
+          s.nis.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      if (!rows.length) {
+        document.getElementById('list').innerHTML = '<div class="card">Tidak ada siswa yang cocok.</div>';
+        return;
+      }
+
+      document.getElementById('list').innerHTML = rows.map(function(s) {
+        var daftarOk = s.statusDaftar.toLowerCase() === 'sudah daftar';
+        var lunas = s.statusBayar === 'Lunas';
+        var persen = state.targetNominal > 0
+          ? Math.min(100, Math.round((s.totalBayar / state.targetNominal) * 100))
+          : 0;
+
+        return [
+          '<div class="card">',
+            '<div class="card-top">',
+              '<div>',
+                '<div class="nama">' + esc(s.nama) + '</div>',
+                '<div class="sub">NIS ' + esc(s.nis) + ' &middot; ' + esc(s.kelas) + '</div>',
+              '</div>',
+              '<span class="badge ' + (lunas ? 'ok' : 'warn') + '">' + esc(s.statusBayar) + '</span>',
+            '</div>',
+            '<div class="badges">',
+              '<span class="badge ' + (daftarOk ? 'ok' : 'off') + '">' + esc(s.statusDaftar) + '</span>',
+            '</div>',
+            '<div class="progress-wrap">',
+              '<div class="progress-bar" style="width: ' + persen + '%"></div>',
+            '</div>',
+            '<div class="stats">',
+              '<div>Total Masuk<b>' + rp(s.totalBayar) + '</b></div>',
+              '<div>Sisa Target<b>' + rp(s.sisa) + '</b></div>',
+            '</div>',
+            '<div class="actions">',
+              '<button type="button" class="btn-grad" data-aksi="cicil" data-nis="' + esc(s.nis) + '"' + (s.bisaTransaksi ? '' : ' disabled') + '>Catat Cicilan</button>',
+              '<button type="button" class="btn-soft" data-aksi="riwayat" data-nis="' + esc(s.nis) + '">Riwayat (' + s.history.length + ')</button>',
+            '</div>',
+          '</div>'
+        ].join('');
+      }).join('');
+    }
+
+    document.getElementById('list').addEventListener('click', function(e) {
+      var btn = e.target.closest('button[data-aksi]');
+      if (!btn || btn.disabled) return;
+      var nis = btn.getAttribute('data-nis');
+      var aksi = btn.getAttribute('data-aksi');
+      if (aksi === 'cicil') inputCicilan(nis);
+      if (aksi === 'riwayat') lihatRiwayat(nis);
+    });
+
+    function simpanCicilan(nis, nominal) {
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Menyimpan...',
+          allowOutsideClick: false,
+          didOpen: function() {
+            Swal.showLoading();
+          }
+        });
+      }
+
+      callApi({
+        action: 'tambahTransaksi',
+        token: state.token,
+        nis: nis,
+        nominal: nominal
+      })
+        .then(function(res) {
+          setApp(res.data);
+          var b = res.bukti;
+          if (!window.Swal) {
+            alert('Setoran tersimpan: ' + rp(b.nominal));
+            return;
+          }
+          Swal.fire({
+            icon: 'success',
+            title: 'Setoran Tersimpan',
+            html: [
+              '<div class="receipt">',
+                '<div><b>ID:</b> ' + esc(b.id) + '</div>',
+                '<div><b>Waktu:</b> ' + esc(b.waktu) + '</div>',
+                '<div><b>Siswa:</b> ' + esc(b.nama) + ' (' + esc(b.nis) + ')</div>',
+                '<div><b>Kelas:</b> ' + esc(b.kelas) + '</div>',
+                '<div><b>Setoran:</b> ' + rp(b.nominal) + '</div>',
+                '<div><b>Total:</b> ' + rp(b.totalBayar) + '</div>',
+                '<div><b>Sisa:</b> ' + rp(b.sisa) + ' (' + esc(b.statusBayar) + ')</div>',
+              '</div>',
+              '<a class="btn-wa" target="_blank" rel="noopener" href="' + buildWaLink(b) + '">Bagikan ke WhatsApp</a>'
+            ].join(''),
+            confirmButtonText: 'Tutup'
+          });
+        })
+        .catch(function(err) {
+          notify('Gagal Menyimpan', (err && err.message) || 'Terjadi kesalahan.', 'error');
+        });
+    }
+
+    function inputCicilan(nis) {
+      var s = state.siswa.find(function(x) {
+        return x.nis === nis;
+      });
+      if (!s || !s.bisaTransaksi) return;
+
+      if (!window.Swal) {
+        var raw = prompt('Nominal cicilan untuk ' + s.nama + ' (maks ' + rp(s.sisa) + '):');
+        var val = Number(raw);
+        if (val > 0 && val <= s.sisa) simpanCicilan(nis, val);
+        return;
+      }
+
+      Swal.fire({
+        title: s.nama,
+        html: [
+          '<div style="font-size:13px;color:#475569">Sisa maksimal: <b>' + rp(s.sisa) + '</b></div>',
+          '<button type="button" class="quick-fill" id="btnIsiLunas">Isi lunas (' + rp(s.sisa) + ')</button>'
+        ].join(''),
+        input: 'number',
+        inputAttributes: { min: 1, max: s.sisa, step: 1 },
+        inputPlaceholder: 'Masukkan nominal cicilan',
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        didOpen: function() {
+          var btn = document.getElementById('btnIsiLunas');
+          var inp = Swal.getInput();
+          if (btn && inp) {
+            btn.addEventListener('click', function() {
+              inp.value = s.sisa;
+              inp.focus();
+            });
+          }
+        },
+        inputValidator: function(v) {
+          var n = Number(v);
+          if (!n || n <= 0) return 'Nominal harus lebih dari 0';
+          if (n > s.sisa) return 'Maksimal ' + rp(s.sisa);
+        }
+      }).then(function(result) {
+        if (result.isConfirmed && result.value) {
+          simpanCicilan(nis, result.value);
+        }
+      });
+    }
+
+    function lihatRiwayat(nis) {
+      var s = state.siswa.find(function(x) {
+        return x.nis === nis;
+      });
+      if (!s) return;
+
+      var html = s.history.length
+        ? s.history.map(function(h) {
+            var waUrl = buildWaLink({
+              id: h.id,
+              waktu: h.waktu,
+              nama: s.nama,
+              nis: s.nis,
+              kelas: s.kelas,
+              noWa: s.noWa,
+              nominal: h.nominal,
+              totalBayar: s.totalBayar,
+              sisa: s.sisa,
+              statusBayar: s.statusBayar.toUpperCase(),
+              wali: h.oleh
+            });
+            return [
+              '<div style="padding:10px 0;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px">',
+                '<div><b>' + rp(h.nominal) + '</b> &middot; ' + esc(h.waktu) + '</div>',
+                '<div style="color:#64748b">' + esc(h.id) + ' &middot; ' + esc(h.oleh) + '</div>',
+                '<a class="btn-wa-sm" target="_blank" rel="noopener" href="' + waUrl + '">Kirim Ulang WA</a>',
+              '</div>'
+            ].join('');
+          }).join('')
+        : 'Belum ada transaksi.';
+
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Riwayat - ' + s.nama,
+          html: html,
+          confirmButtonText: 'Tutup'
+        });
+      } else {
+        alert('Jumlah transaksi ' + s.nama + ': ' + s.history.length);
+      }
+    }
+
+    var saved = localStorage.getItem(TOKEN_KEY);
+    if (saved) {
+      callApi({ action: 'cekSesi', token: saved })
+        .then(setApp)
+        .catch(showLogin);
+    }
+  </script>
+</body>
+</html>
